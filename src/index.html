@@ -100,7 +100,20 @@ const BarChart = ({ data, width, height, color }) => {
                 ctx.fillStyle = gradient;
                 ctx.beginPath();
                 const radius = Math.min(4, barWidth / 2);
-                ctx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
+                const drawRoundedRect = (ctx, x, y, width, height, radii) => {
+                    const [tl, tr, br, bl] = radii;
+                    ctx.moveTo(x + tl, y);
+                    ctx.lineTo(x + width - tr, y);
+                    ctx.quadraticCurveTo(x + width, y, x + width, y + tr);
+                    ctx.lineTo(x + width, y + height - br);
+                    ctx.quadraticCurveTo(x + width, y + height, x + width - br, y + height);
+                    ctx.lineTo(x + bl, y + height);
+                    ctx.quadraticCurveTo(x, y + height, x, y + height - bl);
+                    ctx.lineTo(x, y + tl);
+                    ctx.quadraticCurveTo(x, y, x + tl, y);
+                    ctx.closePath();
+                };
+                drawRoundedRect(ctx, x, y, barWidth, barHeight, [radius, radius, 0, 0]);
                 ctx.fill();
                 
                 ctx.fillStyle = '#888';

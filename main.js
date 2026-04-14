@@ -2,9 +2,15 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const os = require('os');
 
+console.log('App starting...');
+console.log('Node version:', process.version);
+console.log('Electron version:', process.versions.electron);
+
 let mainWindow;
 
 function createWindow() {
+    console.log('Creating window...');
+    
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
@@ -20,12 +26,37 @@ function createWindow() {
         frame: process.platform === 'darwin' ? true : true
     });
 
-    mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
+    const htmlPath = path.join(__dirname, 'src', 'index.html');
+    console.log('Loading HTML from:', htmlPath);
+    
+    mainWindow.loadFile(htmlPath).then(() => {
+        console.log('HTML loaded successfully');
+    }).catch(err => {
+        console.error('Failed to load HTML:', err);
+    });
     
     mainWindow.webContents.openDevTools();
+    
+    mainWindow.webContents.on('did-finish-load', () => {
+        console.log('Window finished loading');
+    });
+    
+    mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+        console.error('Failed to load:', errorCode, errorDescription);
+    });
+    
+    mainWindow.on('closed', () => {
+        console.log('Window closed');
+        mainWindow = null;
+    });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+    console.log('App is ready');
+    createWindow();
+}).catch(err => {
+    console.error('App ready error:', err);
+});
 
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {

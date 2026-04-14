@@ -66,7 +66,15 @@ const BarChart = ({ data, width, height, color }) => {
                 ctx.fillStyle = gradient;
                 ctx.beginPath();
                 const radius = Math.min(4, barWidth / 2);
-                ctx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
+                // 使用兼容的圆角矩形绘制
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + barWidth - radius, y);
+                ctx.quadraticCurveTo(x + barWidth, y, x + barWidth, y + radius);
+                ctx.lineTo(x + barWidth, y + barHeight);
+                ctx.lineTo(x, y + barHeight);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
                 ctx.fill();
                 
                 ctx.fillStyle = '#888';
